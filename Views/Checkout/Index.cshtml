@@ -13,7 +13,7 @@
                 <div class="card">
                     <div class="card-body">
                         <h5>@addres.User.UserName</h5>
-                        <p>@addres.AddresssLine, @addres.City @addres.State - @addres.PinCode</p>
+                        <p>@addres.AddresssLine</p>
                         <a asp-controller="Checkout" asp-action="PaymentOptions" asp-route-addressId="@addres.Id" class="btn btn-primary">Deliver here</a>
                     </div>
                 </div>
@@ -30,21 +30,7 @@
             <input asp-for="AddresssLine" class="form-control" />
             <span asp-validation-for="AddresssLine" class="text-danger"></span>
         </div>
-        <div class="form-group">
-            <label asp-for="City" class="control-label"></label>
-            <input asp-for="City" class="form-control" />
-            <span asp-validation-for="City" class="text-danger"></span>
-        </div>
-        <div class="form-group">
-            <label asp-for="State" class="control-label"></label>
-            <input asp-for="State" class="form-control" />
-            <span asp-validation-for="State" class="text-danger"></span>
-        </div>
-        <div class="form-group">
-            <label asp-for="PinCode" class="control-label"></label>
-            <input asp-for="PinCode" class="form-control" />
-            <span asp-validation-for="PinCode" class="text-danger"></span>
-        </div>
+       
         <div class="form-group">
             <input type="submit" value="Add New Address" class="btn btn-primary" />
         </div>

@@ -54,6 +54,10 @@ namespace Ecommerce.Areas.Identity.Pages.Account
             [DisplayName("Last Name")]
             [Required]
             public string LastName { get; set; }
+            [Required]
+            [Phone]
+            [Display(Name = "Phone Number")]
+            public string PhoneNumber { get; set; }
 
             [Required]
             [EmailAddress]
@@ -87,6 +91,7 @@ namespace Ecommerce.Areas.Identity.Pages.Account
                 var user = new ApplicationUser { 
                     FirstName = Input.FirstName,
                     LastName = Input.LastName,
+                    PhoneNumber = Input.PhoneNumber,
                     UserName = Input.Email, 
                     Email = Input.Email 
                 };

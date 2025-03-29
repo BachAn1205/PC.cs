@@ -4,33 +4,42 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Ecommerce.Controllers
 {
-    public class OrdersController : Controller
+    [Route("api/[controller]")]
+    [ApiController]
+    public class OrdersController : ControllerBase
     {
-        public readonly ApplicationDbContext _context;
+        private readonly ApplicationDbContext _context;
 
         public OrdersController(ApplicationDbContext context)
         {
             _context = context;
         }
 
-        public async Task<IActionResult> Index()
+        // GET: api/Orders
+        [HttpGet]
+        public async Task<IActionResult> GetOrders()
         {
             var orders = await _context.Orders
                 .Include(x => x.OrderProducts)
                 .ToListAsync();
-
-            return View(orders);
+            return Ok(orders);
         }
 
-        public async Task<IActionResult> Details(int id)
+        // GET: api/Orders/{id}
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetOrderDetails(int id)
         {
             var order = await _context.Orders
-                .Include (x => x.OrderProducts)
-                .ThenInclude(x => x.Product)
+                .Include(x => x.OrderProducts)
+                    .ThenInclude(op => op.Product)
                 .Include(x => x.Address)
-                .FirstOrDefaultAsync(x => x.Id ==id);
+                .FirstOrDefaultAsync(x => x.Id == id);
 
-            return View(order);
+            if (order == null)
+            {
+                return NotFound();
+            }
+            return Ok(order);
         }
     }
 }

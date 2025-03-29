@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -23,10 +25,12 @@ namespace Ecommerce.Areas.Dashboard.Controllers
         // GET: Dashboard/Products
         public async Task<IActionResult> Index()
         {
-            return View(await _context.Products
-                .Include(x => x.Category)
-                .ToListAsync());
+            var products = await _context.Products
+                                         .Include(p => p.Category) // Load thông tin Category
+                                         .ToListAsync();
+            return View(products);
         }
+
 
         // GET: Dashboard/Products/Details/5
         public async Task<IActionResult> Details(int? id)
@@ -47,32 +51,34 @@ namespace Ecommerce.Areas.Dashboard.Controllers
         }
 
         // GET: Dashboard/Products/Create
+        // GET: Dashboard/Products/Create
         public IActionResult Create()
         {
+            ViewBag.Categories = new SelectList(_context.Categories, "Id", "Name");
             return View();
         }
 
-      
+        // POST: Dashboard/Products/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Product product, IFormFile Image)
+        public async Task<IActionResult> Create(Product product, IFormFile Image, string CategoryName)
         {
             if (ModelState.IsValid)
             {
                 if (Image == null)
                 {
                     ModelState.AddModelError(nameof(Product.Image), "Image is required.");
+                    ViewBag.Categories = new SelectList(_context.Categories, "Id", "Name");
                     return View(product);
                 }
 
                 var imageName = Guid.NewGuid() + Path.GetExtension(Image.FileName);
+                var savePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/img/Products", imageName);
 
                 if (!Directory.Exists(Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/img/Products")))
                 {
                     Directory.CreateDirectory(Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/img/Products"));
                 }
-
-                var savePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/img/Products", imageName);
 
                 await using (var stream = new FileStream(savePath, FileMode.Create))
                 {
@@ -81,12 +87,22 @@ namespace Ecommerce.Areas.Dashboard.Controllers
 
                 product.Image = $"/img/Products/{imageName}";
 
+                // Tìm CategoryId theo CategoryName được chọn
+                var category = await _context.Categories.FirstOrDefaultAsync(c => c.Name == CategoryName);
+                if (category != null)
+                {
+                    product.CategoryId = category.Id;
+                }
+
                 _context.Add(product);
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
+
+            ViewBag.Categories = new SelectList(_context.Categories, "Name", "Name");
             return View(product);
         }
+
 
         // GET: Dashboard/Products/Edit/5
         public async Task<IActionResult> Edit(int? id)
@@ -109,7 +125,6 @@ namespace Ecommerce.Areas.Dashboard.Controllers
             return View(product);
         }
 
-      
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, Product product, IFormFile Image)
@@ -125,10 +140,8 @@ namespace Ecommerce.Areas.Dashboard.Controllers
                 {
                     var oldProduct = await _context.Products.FirstOrDefaultAsync(x => x.Id == id);
 
-
                     if (Image != null)
                     {
-
                         var imageName = Guid.NewGuid() + Path.GetExtension(Image.FileName);
 
                         if (!Directory.Exists(Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/img/Products")))
@@ -148,6 +161,7 @@ namespace Ecommerce.Areas.Dashboard.Controllers
 
                     oldProduct.Price = product.Price;
                     oldProduct.Description = product.Description;
+                    oldProduct.ShortDescription = product.ShortDescription;
                     oldProduct.Name = product.Name;
                     oldProduct.CategoryId = product.CategoryId;
 
