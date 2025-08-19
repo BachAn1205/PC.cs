@@ -2,9 +2,10 @@
 using Ecommerce.Data;
 using Ecommerce.Models;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
-using System.Text.Json.Serialization; // Thêm thư viện cho ReferenceHandler
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -27,6 +28,21 @@ builder.Services.AddControllers().AddJsonOptions(options =>
 });
 builder.Services.AddControllersWithViews()
     .AddRazorRuntimeCompilation();
+
+// Cấu hình CORS: Cho phép mọi origin, method và header
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAll", policy =>
+    {
+        policy.AllowAnyOrigin()  // Cho phép mọi domain
+              .AllowAnyMethod()  // Cho phép mọi phương thức (GET, POST, PUT, DELETE)
+              .AllowAnyHeader(); // Cho phép mọi header
+    });
+});
+builder.Services.AddControllers(options =>
+{
+    options.Filters.Add(new IgnoreAntiforgeryTokenAttribute()); // Tắt CSRF cho API
+});
 
 // Cấu hình Swagger
 builder.Services.AddEndpointsApiExplorer();
@@ -67,10 +83,14 @@ else
     app.UseHsts();
 }
 
+
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 
 app.UseRouting();
+
+// Sử dụng CORS trước khi gọi Authorization
+app.UseCors("AllowAll");
 
 app.UseAuthorization();
 

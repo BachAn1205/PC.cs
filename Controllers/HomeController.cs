@@ -1,12 +1,14 @@
 using Ecommerce.Data;
 using Ecommerce.Models;
 using Ecommerce.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Diagnostics;
 
 namespace Ecommerce.Controllers
 {
+    [AllowAnonymous]
     public class HomeController : Controller
     {
         private readonly ILogger<HomeController> _logger;
@@ -22,9 +24,9 @@ namespace Ecommerce.Controllers
         {
             var products = await _context.Products.ToListAsync();
 
-            var model = new HomeViewModel { Products = products };
+            //var model = new HomeViewModel { Products = products };
 
-            return View(model);
+            return Redirect("~/Home.html");
         }
 
         public IActionResult Privacy()

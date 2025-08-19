@@ -1,4 +1,4 @@
-﻿using Ecommerce.Data;
+using Ecommerce.Data;
 using Ecommerce.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -26,15 +26,62 @@ namespace Ecommerce.Controllers
         public async Task<IActionResult> GetCartItems()
         {
             var currentUser = await _userManager.GetUserAsync(HttpContext.User);
+            if (currentUser == null)
+            {
+                return Unauthorized("Người dùng chưa đăng nhập.");
+            }
+
             var cartItems = await _context.Carts
                 .Include(x => x.Product)
                 .Where(x => x.UserId == currentUser.Id)
                 .ToListAsync();
 
             double totalCost = cartItems.Sum(item => item.Product.Price * item.Qty);
-
             return Ok(new { Items = cartItems, TotalCost = totalCost });
         }
+
+        [HttpPost("SyncCart")]
+        public async Task<IActionResult> SyncCart([FromBody] SyncCartDto model)
+        {
+            var currentUser = await _userManager.GetUserAsync(HttpContext.User);
+            if (currentUser == null)
+            {
+                return Unauthorized("Người dùng chưa đăng nhập.");
+            }
+
+            // Xóa giỏ hàng cũ
+            var existingCart = await _context.Carts
+                .Where(x => x.UserId == currentUser.Id)
+                .ToListAsync();
+            _context.Carts.RemoveRange(existingCart);
+
+            // Thêm giỏ hàng mới
+            foreach (var item in model.Items)
+            {
+                var cartItem = new Cart
+                {
+                    ProductId = item.ProductId,
+                    Qty = item.Quantity,
+                    UserId = currentUser.Id
+                };
+                _context.Carts.Add(cartItem);
+            }
+
+            await _context.SaveChangesAsync();
+            return Ok(new { message = "Đồng bộ giỏ hàng thành công!" });
+        }
+
+        public class SyncCartDto
+        {
+            public List<CartItemDto> Items { get; set; }
+        }
+
+        public class CartItemDto
+        {
+            public int ProductId { get; set; }
+            public int Quantity { get; set; }
+        }
+
 
         // PUT: api/Cart/UpdateQty?productId=1&qty=2
         [HttpPut("UpdateQty")]

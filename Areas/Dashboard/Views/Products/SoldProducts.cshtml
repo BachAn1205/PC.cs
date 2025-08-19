@@ -1,0 +1,142 @@
+﻿@model List<Ecommerce.ViewModels.SoldProductViewModel>
+
+@{
+    ViewData["Title"] = "Sản phẩm đã bán";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .sold-products-container {
+        background-color: #f8f9fa;
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        padding: 25px;
+        margin-bottom: 30px;
+    }
+
+    .sold-products-title {
+        color: #4e73df;
+        font-weight: 600;
+        margin-bottom: 25px;
+        text-align: center;
+        position: relative;
+        padding-bottom: 10px;
+    }
+
+    .sold-products-title:after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80px;
+        height: 3px;
+        background: linear-gradient(to right, #4e73df, #224abe);
+    }
+
+    .sold-products-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        overflow: hidden;
+    }
+
+    .sold-products-table thead th {
+        background: linear-gradient(to right, #4e73df, #224abe);
+        color: white;
+        font-weight: 500;
+        padding: 15px;
+        text-align: center;
+        vertical-align: middle;
+        border: none;
+    }
+
+    .sold-products-table tbody td {
+        padding: 12px 15px;
+        vertical-align: middle;
+        border-bottom: 1px solid #e3e6f0;
+        text-align: center;
+        transition: all 0.3s ease;
+    }
+
+    .sold-products-table tbody tr:hover td {
+        background-color: rgba(78, 115, 223, 0.05);
+    }
+
+    .sold-products-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .product-image {
+        width: 80px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease;
+    }
+
+    .product-image:hover {
+        transform: scale(1.05);
+    }
+
+    .no-data {
+        color: #6c757d;
+        font-style: italic;
+        padding: 20px;
+        text-align: center;
+    }
+
+    .total-quantity {
+        font-weight: 600;
+        color: #2e59d9;
+    }
+
+    .total-revenue {
+        font-weight: 600;
+        color: #1cc88a;
+    }
+</style>
+
+<div class="container mt-4">
+    <div class="sold-products-container">
+        <h2 class="sold-products-title">Danh sách sản phẩm đã bán</h2>
+
+        <div class="table-responsive">
+            <table class="sold-products-table">
+                <thead>
+                    <tr>
+                        <th>Ảnh sản phẩm</th>
+                        <th>Tên sản phẩm</th>
+                        <th>Danh mục</th>
+                        <th>Tổng số lượng</th>
+                        <th>Tổng doanh thu</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <img src="@item.ProductImage" class="product-image" alt="@item.ProductName" />
+                                </td>
+                                <td>@item.ProductName</td>
+                                <td>@item.CategoryName</td>
+                                <td class="total-quantity">@item.TotalQuantity</td>
+                                <td class="total-revenue">@item.TotalRevenue.ToString("N0") đ</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5" class="no-data">Không có dữ liệu sản phẩm đã bán</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

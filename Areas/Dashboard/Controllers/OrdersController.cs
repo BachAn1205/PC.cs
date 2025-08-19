@@ -52,12 +52,14 @@ namespace Ecommerce.Areas.Dashboard.Controllers
         }
 
         // GET: Dashboard/Orders/Create
+        // GET: Dashboard/Orders/Create
         public IActionResult Create()
         {
-            ViewData["AddressId"] = new SelectList(_context.Addresses, "Id", "Id");
-            ViewData["UserId"] = new SelectList(_context.Users, "Id", "Id");
+            ViewData["AddressId"] = new SelectList(_context.Addresses, "Id", "AddressLine");  // Hiển thị địa chỉ
+            ViewData["UserName"] = new SelectList(_context.Users, "Id", "FullName");  // Hiển thị tên người dùng
             return View();
         }
+
 
         // POST: Dashboard/Orders/Create
         // To protect from overposting attacks, enable the specific properties you want to bind to.
@@ -73,10 +75,11 @@ namespace Ecommerce.Areas.Dashboard.Controllers
                 return RedirectToAction(nameof(Index));
             }
             ViewData["AddressId"] = new SelectList(_context.Addresses, "Id", "Id", order.AddressId);
-            ViewData["UserId"] = new SelectList(_context.Users, "Id", "Id", order.UserId);
+            ViewData["UserName"] = new SelectList(_context.Users, "Id", "FullName", order.UserId);
             return View(order);
         }
 
+        // GET: Dashboard/Orders/Edit/5
         // GET: Dashboard/Orders/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {
@@ -90,10 +93,11 @@ namespace Ecommerce.Areas.Dashboard.Controllers
             {
                 return NotFound();
             }
-            ViewData["AddressId"] = new SelectList(_context.Addresses, "Id", "Id", order.AddressId);
-            ViewData["UserId"] = new SelectList(_context.Users, "Id", "Id", order.UserId);
+
+            ViewData["AddressId"] = new SelectList(_context.Addresses, "Id", "AddressLine", order.AddressId);
+            ViewData["UserName"] = new SelectList(_context.Users, "Id", "FullName", order.UserId);  // Hiển thị tên người dùng
             return View(order);
-        }
+        }   
 
         // POST: Dashboard/Orders/Edit/5
         // To protect from overposting attacks, enable the specific properties you want to bind to.
@@ -128,7 +132,7 @@ namespace Ecommerce.Areas.Dashboard.Controllers
                 return RedirectToAction(nameof(Index));
             }
             ViewData["AddressId"] = new SelectList(_context.Addresses, "Id", "Id", order.AddressId);
-            ViewData["UserId"] = new SelectList(_context.Users, "Id", "Id", order.UserId);
+            ViewData["UserName"] = new SelectList(_context.Users, "Id", "FullName", order.UserId);
             return View(order);
         }
 
@@ -171,5 +175,20 @@ namespace Ecommerce.Areas.Dashboard.Controllers
         {
             return _context.Orders.Any(e => e.Id == id);
         }
+
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ConfirmPayment(int id)
+        {
+            var order = await _context.Orders.FindAsync(id);
+            if (order == null) return NotFound();
+
+            order.Status = "pending";
+            await _context.SaveChangesAsync();
+
+            return RedirectToAction("Details", new { id });
+        }
+
     }
 }

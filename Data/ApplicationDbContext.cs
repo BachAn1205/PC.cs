@@ -22,5 +22,8 @@ namespace Ecommerce.Data
         public DbSet<OrderProduct> OrderProducts { get; set; }  
 
         public DbSet<Category> Categories { get; set; }
+        public DbSet<SoldProduct> SoldProducts { get; set; }
+        
+
     }
 }

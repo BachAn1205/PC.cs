@@ -11,7 +11,7 @@ using Razorpay.Api;
 
 namespace Ecommerce.Controllers
 {
-    [Authorize]
+     [AllowAnonymous]
     public class CheckoutController : Controller
     {
         private readonly ApplicationDbContext _context;

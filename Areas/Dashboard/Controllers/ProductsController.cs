@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Ecommerce.Data;
 using Ecommerce.Models;
+using Ecommerce.ViewModels;
 
 namespace Ecommerce.Areas.Dashboard.Controllers
 {
@@ -221,5 +222,25 @@ namespace Ecommerce.Areas.Dashboard.Controllers
         {
             return _context.Products.Any(e => e.Id == id);
         }
+
+        public async Task<IActionResult> SoldProducts()
+        {
+            var soldProducts = await _context.SoldProducts
+                .Include(sp => sp.Product)
+                    .ThenInclude(p => p.Category)
+                .GroupBy(sp => sp.ProductId)
+                .Select(group => new SoldProductViewModel
+                {
+                    ProductImage= group.First().Product.Image,
+                    ProductName = group.First().Product.Name,
+                    CategoryName = group.First().Product.Category.Name,
+                    TotalQuantity = group.Sum(x => x.Quantity),
+                    TotalRevenue = group.Sum(x => x.TotalPrice)
+                })
+                .ToListAsync();
+
+            return View(soldProducts);
+        }
     }
+
 }
